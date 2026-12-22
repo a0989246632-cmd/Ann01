@@ -11,6 +11,7 @@ export type Character = {
   accentDark: string;
   gradient: string;
   initials: string;
+  portraitUrl: string;
   keywords: string[];
   quote: string;
   routeTitle: string;
@@ -34,6 +35,7 @@ export const CHARACTERS: Character[] = [
     accentDark: '#9e5629',
     gradient: 'linear-gradient(135deg, #f3c49a 0%, #d78a57 55%, #b86839 100%)',
     initials: '芷',
+    portraitUrl: '/characters/zhirou.jpg',
     keywords: ['開朗', '熱情', '黏人', '忠誠', '行動派'],
     quote: '今天也一起回家，好不好？',
     routeTitle: '《把晴天留給你》',
@@ -60,6 +62,7 @@ export const CHARACTERS: Character[] = [
     accentDark: '#4d3a61',
     gradient: 'linear-gradient(135deg, #b6a0cc 0%, #78618f 55%, #4d3a61 100%)',
     initials: '晚',
+    portraitUrl: '/characters/wanqing.jpg',
     keywords: ['溫柔', '聰明', '克制', '腹黑', '佔有欲'],
     quote: '我只是比你早一步，發現你真正想要什麼。',
     routeTitle: '《紫羅蘭的囚籠》',
@@ -86,6 +89,7 @@ export const CHARACTERS: Character[] = [
     accentDark: '#3c536e',
     gradient: 'linear-gradient(135deg, #aec2d8 0%, #627e9d 55%, #3c536e 100%)',
     initials: '澄',
+    portraitUrl: '/characters/yucheng.jpg',
     keywords: ['高冷', '毒舌', '理性', '坦率', '真誠'],
     quote: '我不需要你迎合我。我需要你把真正的想法說出來。',
     routeTitle: '《零度之上的心跳》',

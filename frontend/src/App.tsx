@@ -387,8 +387,8 @@ export default function App() {
           </div>
         </div>
         <div className="hero-person" onClick={() => interactWithCharacter(homeChar.id)} title="點擊互動">
-          <div className={`portrait ${save.reducedMotion ? '' : 'idle-float'}`} style={{ background: homeChar.gradient }}>
-            {homeChar.initials}
+          <div className={`portrait portrait-img ${save.reducedMotion ? '' : 'idle-float'}`}>
+            <img src={homeChar.portraitUrl} alt={homeChar.name} />
           </div>
           <span className="portrait-caption">{homeChar.name} · 好感 {save.affinity[homeChar.id]}</span>
         </div>
@@ -441,8 +441,8 @@ export default function App() {
 
           <div className="vn-portrait-area">
             {speakerChar && (
-              <div className="vn-portrait" style={{ background: speakerChar.gradient }}>
-                <span>{speakerChar.initials}</span>
+              <div className="vn-portrait portrait-img">
+                <img src={speakerChar.portraitUrl} alt={speakerChar.name} />
                 {line.expression && <small>{line.expression}</small>}
               </div>
             )}
@@ -679,6 +679,8 @@ export default function App() {
               }}
             >
               <div className="memory-art">
+                <img className="memory-bg-img" src={getCharacter(c.charId).portraitUrl} alt={c.charName} />
+                <div className="memory-art-scrim" />
                 <span className="r-pill">{c.rarity}</span>
                 {!own && <Lock className="lock-icon" size={26} />}
                 <b>{own ? c.charName : '？？？'}</b>
@@ -821,7 +823,7 @@ export default function App() {
           const ownedCount = ALL_CARDS.filter((card) => card.charId === c.id && save.ownedCards[card.id]).length;
           return (
             <div className="character-row panel" key={c.id}>
-              <div className="mini-portrait" style={{ background: c.gradient }}>{c.initials}</div>
+              <div className="mini-portrait portrait-img"><img src={c.portraitUrl} alt={c.name} /></div>
               <div className="char-body">
                 <div className="char-title-row">
                   <b>{c.name}</b>
@@ -950,7 +952,7 @@ export default function App() {
             <div className="ssr-rings" />
             <div className="ssr-content">
               <span className="ssr-eyebrow">SSR EXCLUSIVE · {ch.ssrAnimTitle}</span>
-              <div className="ssr-emblem" style={{ background: ch.gradient }}>{ch.initials}</div>
+              <div className="ssr-emblem portrait-img"><img src={ch.portraitUrl} alt={ch.name} /></div>
               <h2>《{ssrAnimCard.name}》</h2>
               <p>{ch.name}・{ssrAnimCard.scene}</p>
               <button className="primary" onClick={() => setSsrAnimCard(null)}>確認收下 ✦</button>

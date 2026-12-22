@@ -142,3 +142,19 @@
   .character-row{flex-direction:column;align-items:flex-start}
   .char-actions{flex-direction:row;width:100%}
 }
+
+/* === Character Portrait Illustrations === */
+.portrait-img{padding:0;overflow:hidden;position:relative}
+.portrait-img img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.hero-person .portrait{width:210px;height:265px;border-radius:110px 110px 16px 16px;border:4px solid #ffffffc9;box-shadow:0 18px 42px #4e3b5538}
+.vn-portrait{width:210px;height:270px;border-radius:110px 110px 16px 16px;border:4px solid #ffffffc9}
+.memory-bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;z-index:0}
+.memory-art-scrim{position:absolute;inset:0;background:linear-gradient(180deg,#00000018 0%,#2d2033aa 100%);z-index:0}
+.memory-art:after{display:none}
+.memory-art b,.memory-art small,.memory-art .r-pill,.memory-art .lock-icon{z-index:1;position:relative}
+.memory-card.locked .memory-bg-img{filter:grayscale(1) brightness(.32) blur(2px)}
+.mini-portrait.portrait-img{width:64px;height:64px;flex-shrink:0;border:2px solid #e7dceb;box-shadow:0 4px 12px #5c49661f}
+.ssr-emblem.portrait-img{width:185px;height:240px;border-radius:95px 95px 16px 16px}
+@media(max-width:650px){
+  .hero-person .portrait{width:138px;height:180px}
+}
