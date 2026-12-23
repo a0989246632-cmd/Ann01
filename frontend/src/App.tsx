@@ -164,22 +164,23 @@ export default function App() {
     notify(`${ch.name}：「${line}」（好感 +2）`);
   };
 
-  // === Gacha ===
+  // === Gacha (單抽 300 / 十連 2,700・十連保底 1 張以上 SSR) ===
   const executePull = (count: 1 | 10) => {
-    const cost = 160 * count;
+    const cost = count === 10 ? 2700 : 300;
     if (totalGems < cost) {
-      notify('寶石不足，請先完成任務、通關或至商店模擬補給。');
+      notify(`鑽石不足（需要 ${cost.toLocaleString()}），請先完成任務、通關或至商店模擬儲值。`);
       return;
     }
     const nextOwned = { ...save.ownedCards };
     let nextPity = save.pity;
     let nextTokens = save.exchangeTokens;
     let nextMaterials = save.materials;
-    let freeDeduct = Math.min(save.freeGems, cost);
-    let paidDeduct = cost - freeDeduct;
+    const freeDeduct = Math.min(save.freeGems, cost);
+    const paidDeduct = cost - freeDeduct;
 
     const results: PullResult[] = [];
     let firstSSR: MemoryCard | null = null;
+    let gotSSRInBatch = false;
 
     const upPool = ALL_CARDS.filter((c) => c.rarity === 'SSR' && (poolType === 'standard' || c.charId === focusCharId));
     const srPool = ALL_CARDS.filter((c) => c.rarity === 'SR');
@@ -187,13 +188,15 @@ export default function App() {
 
     for (let i = 0; i < count; i++) {
       if (poolType === 'limited') nextTokens += 1;
-      const guaranteed = poolType === 'limited' && nextPity >= 69;
+      const isTenPullLastGuarantee = count === 10 && i === count - 1 && !gotSSRInBatch;
+      const guaranteed = (poolType === 'limited' && nextPity >= 69) || isTenPullLastGuarantee;
       const roll = Math.random();
       const isSSR = guaranteed || roll < 0.04;
       const isSR = !isSSR && roll < 0.24;
 
       let card: MemoryCard;
       if (isSSR) {
+        gotSSRInBatch = true;
         card = upPool[Math.floor(Math.random() * upPool.length)];
         if (poolType === 'limited') nextPity = 0;
         if (!firstSSR) firstSSR = card;
@@ -555,9 +558,9 @@ export default function App() {
     return (
       <div className="page-content">
         <div className="page-heading">
-          <span className="eyebrow">HEARTBEAT SUMMON</span>
-          <h1>心動召喚</h1>
-          <p>70 抽內必出當期 UP SSR｜累積 140 枚兌換道具可指定兌換 SSR 卡面。</p>
+          <span className="eyebrow">WISH TREE · HEARTBEAT SUMMON</span>
+          <h1>心動召喚（許願樹）</h1>
+          <p>單抽 300 鑽石｜十連 2,700 鑽石・<b>十連必保底 1 張以上 SSR</b>｜70 抽必出 UP SSR。</p>
         </div>
 
         <div className="tab-row">
@@ -592,8 +595,8 @@ export default function App() {
         </div>
 
         <div className="draw-actions">
-          <button className="primary" onClick={() => executePull(1)}>單抽　160 ◇</button>
-          <button className="secondary" onClick={() => executePull(10)}>十連　1,600 ◇</button>
+          <button className="primary" onClick={() => executePull(1)}>單抽　300 ◇</button>
+          <button className="secondary" onClick={() => executePull(10)}>十連　2,700 ◇（必得 SSR）</button>
           <div className="token-count">兌換道具：<b>{save.exchangeTokens} / 140</b></div>
         </div>
 

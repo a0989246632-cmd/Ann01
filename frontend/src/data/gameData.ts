@@ -60,13 +60,17 @@ export type ShopItem = {
 };
 
 export const SHOP_ITEMS: ShopItem[] = [
-  { id: 'pack-60', tab: 'gems', name: '心動微光寶石袋', desc: '模擬儲值測試｜立即獲得 300 模擬付費寶石', priceLabel: 'NT$ 30 (模擬)', gainPaidGems: 300, badge: '測試／模擬交易' },
-  { id: 'pack-320', tab: 'gems', name: '澄曜特別補給包', desc: '模擬儲值測試｜獲得 1,600 模擬付費寶石（可十連）', priceLabel: 'NT$ 170 (模擬)', gainPaidGems: 1600, badge: '測試／模擬交易' },
-  { id: 'pack-980', tab: 'gems', name: '秘密花園典藏包', desc: '模擬儲值測試｜獲得 3,200 模擬付費寶石＋素材', priceLabel: 'NT$ 330 (模擬)', gainPaidGems: 3200, gainMaterial: 10, badge: '測試／模擬交易' },
-  { id: 'daily-free', tab: 'daily', name: '秘書每日體力補給', desc: '每日免費領取體力 40 與金幣 1,000', priceLabel: '免費領取', gainStamina: 40, gainFreeGems: 40, badge: '每日限一次' },
+  { id: 'pack-33', tab: 'gems', name: '心動初遇鑽石包', desc: '模擬儲值測試｜獲得 60 鑽石', priceLabel: 'NT$ 33 (模擬)', gainPaidGems: 60, badge: '測試／模擬交易' },
+  { id: 'pack-66', tab: 'gems', name: '微光心意鑽石包', desc: '模擬儲值測試｜獲得 300 鑽石', priceLabel: 'NT$ 66 (模擬)', gainPaidGems: 300, badge: '測試／模擬交易' },
+  { id: 'pack-180', tab: 'gems', name: '澄曜標準補給包', desc: '模擬儲值測試｜獲得 1,500 鑽石', priceLabel: 'NT$ 180 (模擬)', gainPaidGems: 1500, badge: '測試／模擬交易' },
+  { id: 'pack-500', tab: 'gems', name: '星夜進階禮包', desc: '模擬儲值測試｜獲得 5,000 鑽石', priceLabel: 'NT$ 500 (模擬)', gainPaidGems: 5000, badge: '測試／模擬交易' },
+  { id: 'pack-899', tab: 'gems', name: '紫羅蘭典藏禮包', desc: '模擬儲值測試｜獲得 6,480 鑽石', priceLabel: 'NT$ 899 (模擬)', gainPaidGems: 6480, badge: '測試／模擬交易' },
+  { id: 'pack-999', tab: 'gems', name: '銀藍總裁尊享包', desc: '模擬儲值測試｜獲得 10,000 鑽石', priceLabel: 'NT$ 999 (模擬)', gainPaidGems: 10000, badge: '測試／模擬交易' },
+  { id: 'pack-1200', tab: 'gems', name: '心動密令豪華禮包', desc: '模擬儲值測試｜獲得 16,480 鑽石', priceLabel: 'NT$ 1,200 (模擬)', gainPaidGems: 16480, badge: '測試／模擬交易' },
+  { id: 'daily-free', tab: 'daily', name: '秘書每日體力補給', desc: '每日免費領取體力 40 與鑽石 40', priceLabel: '免費領取', gainStamina: 40, gainFreeGems: 40, badge: '每日限一次' },
   { id: 'mat-break', tab: 'material', name: '回憶結晶 ×5', desc: '用於提升已取得卡面的突破階段', priceLabel: '2,000 金幣', costGold: 2000, gainMaterial: 5 },
-  { id: 'mat-stam', type: undefined, tab: 'material', name: '提神拿鐵（體力 +30）', desc: '立即回復 30 點體力', priceLabel: '1,200 金幣', costGold: 1200, gainStamina: 30 } as ShopItem,
-  { id: 'evt-gem', tab: 'event', name: '限定活動寶石禮包', desc: '獲得 320 免費寶石', priceLabel: '60 活動幣', costEvent: 60, gainFreeGems: 320, badge: '活動限定' },
+  { id: 'mat-stam', tab: 'material', name: '提神拿鐵（體力 +30）', desc: '立即回復 30 點體力', priceLabel: '1,200 金幣', costGold: 1200, gainStamina: 30 },
+  { id: 'evt-gem', tab: 'event', name: '限定活動鑽石禮包', desc: '獲得 300 鑽石', priceLabel: '60 活動幣', costEvent: 60, gainFreeGems: 300, badge: '活動限定' },
   { id: 'evt-mat', tab: 'event', name: '活動突破素材組', desc: '獲得回憶結晶 ×8', priceLabel: '50 活動幣', costEvent: 50, gainMaterial: 8 }
 ];
 
