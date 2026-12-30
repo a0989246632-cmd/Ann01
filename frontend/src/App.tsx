@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen, Sparkles, Images, CalendarDays, Store, Heart, Settings,
-  Gift, Zap, Menu, X, ChevronLeft, Check, Lock, Play, RotateCcw, Star
+  Gift, Zap, Menu, X, ChevronLeft, Check, Lock, Play, RotateCcw, Star, Volume2, VolumeX, Swords
 } from 'lucide-react';
 import { CHARACTERS, CharacterId, getCharacter } from './data/characters';
 import { ALL_CARDS, MemoryCard, Rarity } from './data/cards';
 import { STORY_CHAPTERS, StoryChapter } from './data/story';
 import { DATE_PLANNER_OPTIONS, MISSIONS, SHOP_ITEMS, STAGES, ShopItem, Stage } from './data/gameData';
+import { toggleBGM } from './utils/bgm';
 
 type SaveState = {
   playerName: string;
@@ -20,7 +21,7 @@ type SaveState = {
   eventTokens: number;
   pity: number;
   exchangeTokens: number;
-  ownedCards: Record<string, { count: number; breakthrough: number }>;
+  ownedCards: Record<string, { count: number; breakthrough: number; level?: number }>;
   affinity: Record<CharacterId, number>;
   completedChapters: string[];
   storyFlags: string[];
@@ -32,6 +33,16 @@ type SaveState = {
   textSpeed: 'slow' | 'normal' | 'fast';
   reducedMotion: boolean;
 };
+
+function calcCardPower(rarity: Rarity, level = 1, breakthrough = 0): number {
+  const base = rarity === 'SSR' ? 320 : rarity === 'SR' ? 200 : 120;
+  return base + (level - 1) * 35 + breakthrough * 120;
+}
+
+function cardArtAngle(code: string): number {
+  const num = Number(code.replace(/\D/g, '')) || 1;
+  return 110 + ((num * 37) % 160);
+}
 
 const STORAGE_KEY = 'heartbeat_protocol_save_v1';
 
@@ -47,7 +58,7 @@ const DEFAULT_SAVE: SaveState = {
   eventTokens: 40,
   pity: 0,
   exchangeTokens: 0,
-  ownedCards: { 'zhirou-r-01': { count: 1, breakthrough: 0 } },
+  ownedCards: { 'zhirou-r-01': { count: 1, breakthrough: 0, level: 1 } },
   affinity: { zhirou: 20, wanqing: 15, yucheng: 15 },
   completedChapters: [],
   storyFlags: [],
@@ -90,6 +101,7 @@ export default function App() {
   const [homeCharId, setHomeCharId] = useState<CharacterId>('zhirou');
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [bgmPlaying, setBgmPlaying] = useState(false);
 
   // Story VN state
   const [activeChapter, setActiveChapter] = useState<StoryChapter | null>(null);
@@ -166,6 +178,16 @@ export default function App() {
   const homeChar = useMemo(() => getCharacter(homeCharId), [homeCharId]);
   const totalGems = save.freeGems + save.paidGems;
   const currentNav = useMemo(() => NAV.find((n) => n.id === page), [page]);
+  const totalDeckPower = useMemo(() => {
+    const powers = Object.entries(save.ownedCards)
+      .map(([id, st]) => {
+        const card = ALL_CARDS.find((c) => c.id === id);
+        if (!card) return 0;
+        return calcCardPower(card.rarity, st.level ?? 1, st.breakthrough);
+      })
+      .sort((a, b) => b - a);
+    return powers.slice(0, 3).reduce((acc, v) => acc + v, 0);
+  }, [save.ownedCards]);
 
   const notify = (msg: string) => setToast(msg);
 
@@ -529,24 +551,78 @@ export default function App() {
     return (
       <div className="page-content">
         <div className="page-heading">
-          <span className="eyebrow">VISUAL NOVEL · MAIN ROUTE</span>
-          <h1>劇情章節</h1>
-          <p>共同主線序章至第六章，於結尾選擇個人戀愛路線（可隨時重玩分歧點）。</p>
+          <span className="eyebrow">STORY & STAGE · 戀與模式</span>
+          <h1>劇情與關卡</h1>
+          <p>
+            第一視角主線劇情與關卡交織推進｜我的前三強卡面總戰力：
+            <b> <Swords size={13} style={{ verticalAlign: '-2px' }} /> {totalDeckPower}</b>
+          </p>
         </div>
+
         <div className="chapter-list">
           {STORY_CHAPTERS.map((ch) => {
             const done = save.completedChapters.includes(ch.id);
+            const canPass = totalDeckPower >= ch.recommendedPower;
             return (
               <div className="chapter-card panel" key={ch.id}>
                 <div className="chapter-info">
-                  <span className={`badge ${done ? 'badge-done' : ''}`}>{done ? '已完成' : ch.code}</span>
+                  <div className="stage-head" style={{ justifyContent: 'flex-start', gap: 8 }}>
+                    <span className={`badge ${done ? 'badge-done' : ''}`}>{done ? '已通關' : ch.code}</span>
+                    <span className={`chip ${canPass ? 'active' : ''}`} style={canPass ? { background: '#3d7a57', borderColor: '#3d7a57' } : undefined}>
+                      建議戰力 {ch.recommendedPower}
+                    </span>
+                    <span className="chip">⚡ -{ch.staminaCost}</span>
+                  </div>
                   <h3>{ch.code}《{ch.title}》</h3>
                   <p>{ch.subtitle}</p>
-                  <small>首通獎勵：寶石 {ch.rewardGems}・金幣 {ch.rewardGold}</small>
+                  <small>首通獎勵：鑽石 {ch.rewardGems}・金幣 {ch.rewardGold}</small>
                 </div>
-                <button className="primary sm" onClick={() => { setActiveChapter(ch); setLineIdx(0); setChoiceReply(null); }}>
-                  <Play size={14} /> {done ? '重溫' : '開始'}
+                <button
+                  className="primary sm"
+                  onClick={() => {
+                    if (!done && save.stamina < ch.staminaCost) {
+                      notify(`體力不足（需要 ${ch.staminaCost}），可先領取每日補給。`);
+                      return;
+                    }
+                    if (!done && !canPass) {
+                      notify(`戰力不足（目前 ${totalDeckPower} / 建議 ${ch.recommendedPower}）！請前往「羈絆」升級或突破卡面提升戰力。`);
+                      return;
+                    }
+                    if (!done) setSave((s) => ({ ...s, stamina: s.stamina - ch.staminaCost }));
+                    setActiveChapter(ch);
+                    setLineIdx(0);
+                    setChoiceReply(null);
+                  }}
+                >
+                  <Play size={14} /> {done ? '重溫劇情' : canPass ? '開始章節' : '戰力不足'}
                 </button>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="page-heading" style={{ marginTop: 28 }}>
+          <span className="eyebrow">RESOURCE STAGES</span>
+          <h2 style={{ fontFamily: "'Noto Serif TC'", color: '#5e4b65', margin: '6px 0' }}>素材與活動關卡</h2>
+          <p>體力：<b>{save.stamina} / 120</b>｜挑戰取得金幣、突破結晶與活動幣。</p>
+        </div>
+        <div className="stage-grid">
+          {STAGES.filter((s) => s.type !== 'main').map((st) => {
+            const cleared = save.clearedStages.includes(st.id);
+            return (
+              <div className="stage-card panel" key={st.id}>
+                <div className="stage-head">
+                  <span className={`badge type-${st.type}`}>{st.type === 'material' ? '素材' : '活動'}・{st.code}</span>
+                  {cleared && <span className="stars">★★★</span>}
+                </div>
+                <h3>{st.name}</h3>
+                <p>{st.desc}</p>
+                <div className="stage-meta">
+                  <span>⚡ -{st.staminaCost}</span>
+                  <span>◇ +{cleared ? Math.round(st.rewardGems * 0.25) : st.rewardGems}</span>
+                  <span>素材 +{st.rewardMaterial}</span>
+                </div>
+                <button className="primary sm full" onClick={() => runStage(st)}>進入關卡</button>
               </div>
             );
           })}
@@ -718,7 +794,10 @@ export default function App() {
             >
               <div className="memory-art">
                 <img className="memory-bg-img" src={getCharacter(c.charId).portraitUrl} alt={c.charName} />
-                <div className="memory-art-scrim" />
+                <div
+                  className="memory-art-scrim"
+                  style={{ background: `linear-gradient(${cardArtAngle(c.code)}deg, ${c.color}aa 0%, #24192ecc 100%)` }}
+                />
                 <span className="r-pill">{c.rarity}</span>
                 {!own && <Lock className="lock-icon" size={26} />}
                 <b>{own ? c.charName : '？？？'}</b>
@@ -726,7 +805,11 @@ export default function App() {
               </div>
               <div className="memory-meta">
                 <b>{own ? c.name : '尚未解鎖卡面'}</b>
-                <small>{own ? `突破 +${own.breakthrough}｜點擊閱讀約會故事` : `${c.charName}・${c.rarity}`}</small>
+                <small>
+                  {own
+                    ? `LV.${own.level ?? 1}・戰力 ${calcCardPower(c.rarity, own.level ?? 1, own.breakthrough)}・突破 +${own.breakthrough}`
+                    : `${c.charName}・${c.rarity}`}
+                </small>
               </div>
             </article>
           );
@@ -947,10 +1030,21 @@ export default function App() {
           <span><b>心動密令</b><small>HEARTBEAT PROTOCOL</small></span>
         </button>
         <div className="resources">
+          <button
+            className="bgm-btn"
+            onClick={() => {
+              const next = toggleBGM(bgmPlaying);
+              setBgmPlaying(next);
+              notify(next ? '♪ 已開啟柔和抒情背景輕音樂' : '已暫停背景輕音樂');
+            }}
+            aria-label="切換背景音樂"
+            title={bgmPlaying ? '暫停背景音樂' : '播放柔和背景輕音樂'}
+          >
+            {bgmPlaying ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          </button>
           <span>⚡ {save.stamina}/120</span>
           <span>◇ {totalGems.toLocaleString()}</span>
-          <span>● {save.gold.toLocaleString()}</span>
-          <span className="hide-mobile">✦ {save.materials}</span>
+          <span className="hide-mobile">● {save.gold.toLocaleString()}</span>
         </div>
         <button className="menu-toggle" onClick={() => setMobileMenu((v) => !v)}>{mobileMenu ? <X /> : <Menu />}</button>
       </header>
@@ -1100,6 +1194,7 @@ export default function App() {
                 <div className="card-meta-tags">
                   <span className="chip">服裝：{selectedCard.outfit}</span>
                   <span className="chip">氛圍：{selectedCard.mood}</span>
+                  <span className="chip active">LV.{own?.level ?? 1}・戰力 {calcCardPower(selectedCard.rarity, own?.level ?? 1, own?.breakthrough ?? 0)}</span>
                   <span className="chip">突破 +{own?.breakthrough ?? 0}</span>
                 </div>
 
@@ -1138,6 +1233,25 @@ export default function App() {
 
                 <div className="modal-footer">
                   <button
+                    className="primary sm"
+                    disabled={save.gold < 600}
+                    onClick={() => {
+                      if (save.gold < 600) return;
+                      const nextLv = (save.ownedCards[selectedCard.id]?.level ?? 1) + 1;
+                      setSave((s) => ({
+                        ...s,
+                        gold: s.gold - 600,
+                        ownedCards: {
+                          ...s.ownedCards,
+                          [selectedCard.id]: { ...s.ownedCards[selectedCard.id], level: nextLv }
+                        }
+                      }));
+                      notify(`《${selectedCard.name}》升至 LV.${nextLv}（戰力 +35）！`);
+                    }}
+                  >
+                    升級 +35戰力（600金）
+                  </button>
+                  <button
                     className="secondary sm"
                     disabled={save.materials < 3}
                     onClick={() => {
@@ -1150,12 +1264,12 @@ export default function App() {
                           [selectedCard.id]: { ...s.ownedCards[selectedCard.id], breakthrough: (s.ownedCards[selectedCard.id]?.breakthrough ?? 0) + 1 }
                         }
                       }));
-                      notify(`《${selectedCard.name}》突破成功！`);
+                      notify(`《${selectedCard.name}》突破成功（戰力 +120）！`);
                     }}
                   >
-                    突破強化（消耗素材 3，持有 {save.materials}）
+                    突破 +120戰力（素材 3）
                   </button>
-                  <button className="primary sm" onClick={() => setSelectedCard(null)}>關閉</button>
+                  <button className="secondary sm" onClick={() => setSelectedCard(null)}>關閉</button>
                 </div>
               </div>
             </div>

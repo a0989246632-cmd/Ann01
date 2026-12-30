@@ -234,3 +234,7 @@
   .main{padding-bottom:84px!important}
   footer{padding-bottom:80px!important}
 }
+
+/* === BGM Toggle Button === */
+.bgm-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#f5eff6;border:1px solid #e4d8e8;color:#7a5e85;transition:.18s}
+.bgm-btn:hover{background:#92759a;color:#fff;border-color:#92759a}
