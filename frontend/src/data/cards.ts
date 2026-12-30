@@ -19,6 +19,7 @@ export type MemoryCard = {
   outfit: string;
   mood: string;
   color: string;
+  imageUrl?: string;
   storyIntro: string[];
   choicePrompt: string;
   choices: CardStoryChoice[];
@@ -43,10 +44,11 @@ export const ALL_CARDS: MemoryCard[] = [
     endingNote: '獲得專屬晴天回憶｜芷柔好感提升'
   },
   {
-    id: 'zhirou-ssr-02', charId: 'zhirou', charName: '林芷柔', rarity: 'SSR', code: 'SSR-02',
+    id: 'zhirou-ssr-02', charId: 'zhirou', charName: '林晴嵐', rarity: 'SSR', code: 'SSR-02',
     name: '心跳加速的夜班', scene: '深夜公司頂樓・城市燈海', outfit: '白襯衫、橘棕色西裝外套', mood: '溫柔・依靠・夜色', color: '#d4793c',
+    imageUrl: '/cards/zhirou-ssr-02.jpg',
     storyIntro: [
-      '專案趕工到深夜，你以為整層樓只剩自己。推開頂樓玻璃門，卻看見芷柔提著兩份熱騰騰的宵夜。',
+      '專案趕工到深夜，你以為整層樓只剩自己。推開頂樓玻璃門，卻看見晴嵐提著兩份熱騰騰的宵夜。',
       '她把外套披到你肩上，一邊講笑話幫你整理文件，最後低聲坦承自己其實也會疲憊，只是不想讓你一個人撐著。'
     ],
     choicePrompt: '夜晚的風微涼，你想對她說：',
@@ -54,11 +56,12 @@ export const ALL_CARDS: MemoryCard[] = [
       { text: '「那今天換我陪你。」', reply: '她安靜地看著你，然後輕輕靠上你的肩：「……好，就借我靠五分鐘。」', affinityGain: 15 },
       { text: '「我們一起把剩下的完成吧。」', reply: '她重新打起精神，對你比了個加油手勢：「有你在，好像真的什麼都不難了。」', affinityGain: 10 }
     ],
-    endingNote: '解鎖頂樓宵夜對話｜芷柔好感提升'
+    endingNote: '解鎖頂樓宵夜對話｜晴嵐好感提升'
   },
   {
-    id: 'zhirou-ssr-03', charId: 'zhirou', charName: '林芷柔', rarity: 'SSR', code: 'SSR-03',
+    id: 'zhirou-ssr-03', charId: 'zhirou', charName: '林晴嵐', rarity: 'SSR', code: 'SSR-03',
     name: '第一場雪的約定', scene: '冬季聖誕市集', outfit: '焦糖橘大衣、白色圍巾、毛帽', mood: '浪漫・冬夜・約定', color: '#c96f38',
+    imageUrl: '/cards/zhirou-ssr-03.jpg',
     storyIntro: [
       '芷柔拿出一份手寫的「冬季約會清單」，從熱可可、交換小禮物到一起看點燈，每一項都細心打勾。',
       '她替你圍好白色圍巾，鼻尖微微泛紅，把最後一項留白遞給你：「這個願望，想請你親自寫下。」'
@@ -159,10 +162,11 @@ export const ALL_CARDS: MemoryCard[] = [
     endingNote: '解鎖花房深情對話｜晚晴好感提升'
   },
   {
-    id: 'wanqing-ssr-02', charId: 'wanqing', charName: '江晚晴', rarity: 'SSR', code: 'SSR-02',
+    id: 'wanqing-ssr-02', charId: 'wanqing', charName: '沈書瑤', rarity: 'SSR', code: 'SSR-02',
     name: '不准逃避的凝視', scene: '夜間研究所圖書館', outfit: '黑色高領、酒紅長裙、細框眼鏡', mood: '戲劇張力・克制', color: '#6b4d7c',
+    imageUrl: '/cards/wanqing-ssr-02.jpg',
     storyIntro: [
-      '你在舊研究資料裡找到一封晚晴寫下卻未寄出的信。她坐在長桌另一側，指尖輕按信紙與你對望。',
+      '你在舊研究資料裡找到一封書瑤寫下卻未寄出的信。她坐在長桌另一側，指尖輕按信紙與你對望。',
       '她承認自己曾因害怕失去而選擇沉默，認真詢問你是否願意重新認識現在的她。'
     ],
     choicePrompt: '空氣安靜下來，你回應：',
@@ -170,11 +174,12 @@ export const ALL_CARDS: MemoryCard[] = [
       { text: '「這次不要替我決定答案。」', reply: '「好。那麼現在，由你來決定我們之間的距離。」', affinityGain: 15 },
       { text: '「我也想知道真實的你。」', reply: '她緩緩摘下眼鏡，目光難得不帶試探：「謝謝你願意靠近。」', affinityGain: 10 }
     ],
-    endingNote: '解鎖舊信秘密｜晚晴好感提升'
+    endingNote: '解鎖舊信秘密｜書瑤好感提升'
   },
   {
-    id: 'wanqing-ssr-03', charId: 'wanqing', charName: '江晚晴', rarity: 'SSR', code: 'SSR-03',
+    id: 'wanqing-ssr-03', charId: 'wanqing', charName: '沈書瑤', rarity: 'SSR', code: 'SSR-03',
     name: '月色下的唯一答案', scene: '城市美術館頂樓露台', outfit: '黑紫色露背晚禮服、銀紫珠寶', mood: '優雅成熟・釋然', color: '#5c4673',
+    imageUrl: '/cards/wanqing-ssr-03.jpg',
     storyIntro: [
       '展覽閉幕後，兩人留在頂樓露台。晚晴坦承自己曾把「保護」與「佔有」混為一談。',
       '這一次，她沒有設下任何安排，只是伸出手，把選擇權完全交還給你。'
@@ -257,10 +262,11 @@ export const ALL_CARDS: MemoryCard[] = [
     endingNote: '解鎖頂層晚餐對話｜語澄好感提升'
   },
   {
-    id: 'yucheng-ssr-02', charId: 'yucheng', charName: '沈語澄', rarity: 'SSR', code: 'SSR-02',
+    id: 'yucheng-ssr-02', charId: 'yucheng', charName: '傅司寒', rarity: 'SSR', code: 'SSR-02',
     name: '雪線以南', scene: '冬季山間旅館・露天觀景台', outfit: '冰藍長版大衣、白色高領', mood: '清冷柔光・意外親密', color: '#516d8c',
+    imageUrl: '/cards/yucheng-ssr-02.jpg',
     storyIntro: [
-      '暴雪讓行程延誤，兩人多留了一晚。清晨的觀景台上，語澄替你扣好大衣領口。',
+      '暴雪讓行程延誤，兩人多留了一晚。清晨的觀景台上，司寒替你扣好大衣領口。',
       '她坦承自己習慣掌控風險，但和你相處時，開始願意接受計畫之外的事情。'
     ],
     choicePrompt: '呼出的白氣在晨光中消散，你說：',
@@ -268,11 +274,12 @@ export const ALL_CARDS: MemoryCard[] = [
       { text: '「偶爾不照計畫，也不一定是壞事。」', reply: '她看了看你，難得輕輕一笑：「如果對象是你，我可以同意這個觀點。」', affinityGain: 15 },
       { text: '「謝謝你陪我來看雪景。」', reply: '「不是陪你。是我自己想看。」', affinityGain: 10 }
     ],
-    endingNote: '收藏雪山清晨記憶｜語澄好感提升'
+    endingNote: '收藏雪山清晨記憶｜司寒好感提升'
   },
   {
-    id: 'yucheng-ssr-03', charId: 'yucheng', charName: '沈語澄', rarity: 'SSR', code: 'SSR-03',
+    id: 'yucheng-ssr-03', charId: 'yucheng', charName: '傅司寒', rarity: 'SSR', code: 'SSR-03',
     name: '只對你坦白', scene: '公司頂樓空中花園・清晨日出', outfit: '淺藍襯衫、銀灰西裝褲', mood: '真誠・信任・晨光', color: '#708dab',
+    imageUrl: '/cards/yucheng-ssr-03.jpg',
     storyIntro: [
       '重大專案落幕後的清晨，語澄將一枚私人收藏的胸針放進你手心。',
       '她說自己一直以為只要夠優秀就不需要依賴誰，直到你出現，才發現坦白脆弱並不等於失去能力。'

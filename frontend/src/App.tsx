@@ -793,7 +793,7 @@ export default function App() {
               }}
             >
               <div className="memory-art">
-                <img className="memory-bg-img" src={getCharacter(c.charId).portraitUrl} alt={c.charName} />
+                <img className="memory-bg-img" src={c.imageUrl ?? getCharacter(c.charId).portraitUrl} alt={c.charName} />
                 <div
                   className="memory-art-scrim"
                   style={{ background: `linear-gradient(${cardArtAngle(c.code)}deg, ${c.color}aa 0%, #24192ecc 100%)` }}
@@ -1134,7 +1134,7 @@ export default function App() {
               style={{ '--card': item.card.color } as React.CSSProperties}
               onClick={(e) => e.stopPropagation()}
             >
-              <img src={ch.portraitUrl} alt={ch.name} className="reveal-img" />
+              <img src={item.card.imageUrl ?? ch.portraitUrl} alt={ch.name} className="reveal-img" />
               <div className="reveal-scrim" />
               <span className={`r-pill r-pill-${item.card.rarity}`}>{item.card.rarity}</span>
               {item.isNew && <span className="new-pill">NEW</span>}
