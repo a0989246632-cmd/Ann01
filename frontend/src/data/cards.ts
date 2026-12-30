@@ -74,10 +74,11 @@ export const ALL_CARDS: MemoryCard[] = [
     endingNote: '收藏冬季約會清單｜芷柔好感提升'
   },
   {
-    id: 'zhirou-sr-01', charId: 'zhirou', charName: '林芷柔', rarity: 'SR', code: 'SR-01',
+    id: 'zhirou-sr-01', charId: 'zhirou', charName: '林晴嵐', rarity: 'SR', code: 'SR-01',
     name: '午休限定雙人餐', scene: '公司附近的陽光咖啡廳', outfit: '橘色襯衫、米白長裙', mood: '輕快・日常甜蜜', color: '#e6a06e',
+    imageUrl: '/cards/zhirou-sr-01.jpg',
     storyIntro: [
-      '芷柔發現你午餐總是吃得很快，便約定每週至少一次一起慢慢吃飯。',
+      '晴嵐發現你午餐總是吃得很快，便約定每週至少一次一起慢慢吃飯。',
       '她把最後一口甜點推到你面前，還認真假裝自己已經吃飽。'
     ],
     choicePrompt: '面對她閃閃發亮的眼神：',
@@ -88,8 +89,9 @@ export const ALL_CARDS: MemoryCard[] = [
     endingNote: '日常回憶已收藏'
   },
   {
-    id: 'zhirou-sr-02', charId: 'zhirou', charName: '林芷柔', rarity: 'SR', code: 'SR-02',
+    id: 'zhirou-sr-02', charId: 'zhirou', charName: '林晴嵐', rarity: 'SR', code: 'SR-02',
     name: '雨傘下的距離', scene: '下班時的雨天街道', outfit: '淺橘風衣、深色通勤裙', mood: '曖昧・微涼雨夜', color: '#dc935f',
+    imageUrl: '/cards/zhirou-sr-02.jpg',
     storyIntro: [
       '突然下起大雨，芷柔撐起透明雨傘，一路把傘往你這邊傾斜，自己的肩膀卻濕了一半。',
       '你提醒她傘歪了，她笑著說：「那你靠近一點，我就不會淋到了。」'
