@@ -158,3 +158,79 @@
 @media(max-width:650px){
   .hero-person .portrait{width:138px;height:180px}
 }
+
+/* === Stage 1: Rotating Orb Animation (Blue vs Rainbow) === */
+.orb-overlay{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#121521;color:#fff;cursor:pointer;overflow:hidden;animation:fadeIn .3s ease}
+.orb-blue{background:radial-gradient(circle at center,#1d3d6e 0%,#0f1c33 55%,#070b14 100%)}
+.orb-rainbow{background:radial-gradient(circle at center,#4e2b6b 0%,#1f183d 48%,#0a0a16 100%);animation:fadeIn .3s ease,rainbowBg 2.4s ease forwards}
+@keyframes rainbowBg{0%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(45deg) brightness(1.15)}100%{filter:hue-rotate(0deg) brightness(1.1)}}
+.orb-halo{position:absolute;border-radius:50%;border:2px dashed rgba(255,255,255,.55);pointer-events:none}
+.orb-halo-outer{width:260px;height:260px;animation:spinCW 2.4s linear infinite}
+.orb-halo-inner{width:190px;height:190px;border-style:solid;animation:spinCCW 1.8s linear infinite}
+@keyframes spinCW{from{transform:rotate(0deg) scale(.9)}to{transform:rotate(360deg) scale(1.06)}}
+@keyframes spinCCW{from{transform:rotate(360deg) scale(1.04)}to{transform:rotate(0deg) scale(.92)}}
+.orb-core{width:126px;height:126px;border-radius:50%;display:grid;place-items:center;font-size:52px;position:relative;z-index:2;animation:orbPulse 1.2s ease-in-out infinite alternate}
+.orb-blue .orb-core{background:radial-gradient(circle,#e6f3ff 0%,#66a6ff 42%,#1d4ed8 100%);box-shadow:0 0 40px #4f9cff,0 0 90px #1e60d5}
+.orb-rainbow .orb-core{background:conic-gradient(from 0deg,#ff7eb3,#ffd166,#72efdd,#74c0fc,#b197fc,#ff7eb3);box-shadow:0 0 50px #ffb3f3,0 0 110px #74c0fc;animation:spinCW 1.8s linear infinite,orbPulse .9s ease-in-out infinite alternate}
+@keyframes orbPulse{from{transform:scale(.94)}to{transform:scale(1.08)}}
+.orb-caption{margin-top:46px;text-align:center;z-index:2}
+.orb-caption span{display:block;font-family:'Noto Serif TC';font-size:18px;letter-spacing:.12em}
+.orb-caption small{display:block;margin-top:8px;font-size:11px;opacity:.75}
+
+/* === Stage 2: Exclusive Elemental SSR Animations === */
+.ssr-element-badge{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;font-size:58px;border:3px solid rgba(255,255,255,.8);background:rgba(255,255,255,.16);backdrop-filter:blur(6px);box-shadow:0 0 45px rgba(255,255,255,.55);animation:badgePop .6s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes badgePop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.ssr-fx-layer{position:absolute;inset:0;pointer-events:none}
+
+/* 傅司寒：淺灰藍・冰霜 */
+.ssr-el-frost{background:radial-gradient(circle at center,#d8e4f0 0%,#7c98b3 42%,#24384c 82%,#0f1a24 100%)}
+.ssr-el-frost .ssr-fx-layer{background:repeating-conic-gradient(from 0deg,rgba(220,240,255,.22) 0deg 10deg,transparent 10deg 30deg);animation:spinCW 9s linear infinite}
+
+/* 林晴嵐：暖橙・太陽 */
+.ssr-el-sun{background:radial-gradient(circle at center,#fff1c9 0%,#e08a4c 44%,#8c3b14 82%,#2e1206 100%)}
+.ssr-el-sun .ssr-fx-layer{background:repeating-conic-gradient(from 0deg,rgba(255,230,150,.32) 0deg 8deg,transparent 8deg 24deg);animation:spinCW 7s linear infinite}
+
+/* 沈書瑤：暗紫・閃電 */
+.ssr-el-lightning{background:radial-gradient(circle at center,#c8a6e8 0%,#6c4f85 42%,#2a183b 82%,#0f0717 100%)}
+.ssr-el-lightning .ssr-fx-layer{background:linear-gradient(125deg,transparent 42%,rgba(235,210,255,.65) 49%,transparent 52%,transparent 65%,rgba(200,160,255,.5) 68%,transparent 71%);animation:lightningFlash 1.4s steps(2,end) infinite}
+@keyframes lightningFlash{0%,86%,100%{opacity:.12}88%,94%{opacity:1}91%{opacity:.3}}
+
+/* === Stage 3: One-by-One Card Reveal === */
+.reveal-overlay{position:fixed;inset:0;z-index:105;background:rgba(16,13,24,.92);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;color:#fff;animation:fadeIn .25s ease}
+.reveal-progress{font-size:12px;letter-spacing:.2em;opacity:.8;margin-bottom:14px}
+.reveal-card{width:min(320px,84vw);aspect-ratio:3/4;border-radius:18px;overflow:hidden;position:relative;border:3px solid rgba(255,255,255,.7);box-shadow:0 20px 55px rgba(0,0,0,.55);animation:cardEnter .45s cubic-bezier(.16,.84,.3,1)}
+.reveal-card.rarity-SSR{border-color:#ffd479;box-shadow:0 0 42px rgba(255,212,121,.55),0 20px 55px rgba(0,0,0,.6)}
+.reveal-card.rarity-SR{border-color:#cfa8f0;box-shadow:0 0 28px rgba(198,150,240,.45)}
+@keyframes cardEnter{from{transform:scale(.82) translateY(18px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.reveal-img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.reveal-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(18,12,26,.88) 100%)}
+.r-pill-SSR{background:linear-gradient(135deg,#ffd479,#e08a4c)!important;color:#2e1a05!important}
+.r-pill-SR{background:linear-gradient(135deg,#d8b4fe,#78618f)!important}
+.new-pill,.pity-pill{position:absolute;top:12px;right:12px;padding:3px 9px;border-radius:10px;font-size:10px;font-weight:700;background:#ff5f7e;color:#fff;z-index:2}
+.pity-pill{top:38px;background:#e09f3e}
+.reveal-info{position:absolute;left:18px;right:18px;bottom:18px;z-index:2;text-align:left}
+.reveal-info small{font-size:11px;opacity:.88;letter-spacing:.08em}
+.reveal-info h2{margin:4px 0;font-family:'Noto Serif TC';font-size:22px}
+.reveal-info p{margin:0;font-size:12px;opacity:.82}
+.reveal-actions{display:flex;gap:12px;margin-top:20px}
+
+/* === Mobile Bottom Navigation Bar (戀與製作人風格) === */
+.mobile-bottom-nav{display:none}
+@media(max-width:768px){
+  .mobile-bottom-nav{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    position:fixed;
+    left:0;right:0;bottom:0;
+    height:64px;
+    background:#ffffffeb;
+    backdrop-filter:blur(14px);
+    border-top:1px solid #e6dbe9;
+    z-index:60;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .mbn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;color:#8c7c92;font-size:10px}
+  .mbn-item.active{color:#8a6396;font-weight:700}
+  .main{padding-bottom:84px!important}
+  footer{padding-bottom:80px!important}
+}

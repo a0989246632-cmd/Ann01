@@ -101,7 +101,9 @@ export default function App() {
   const [poolType, setPoolType] = useState<'limited' | 'standard'>('limited');
   const [focusCharId, setFocusCharId] = useState<CharacterId>('zhirou');
   const [pullResults, setPullResults] = useState<PullResult[] | null>(null);
-  const [ssrAnimCard, setSsrAnimCard] = useState<MemoryCard | null>(null);
+  const [gachaPhase, setGachaPhase] = useState<'idle' | 'orb' | 'ssr_anim' | 'card_reveal' | 'summary'>('idle');
+  const [revealIndex, setRevealIndex] = useState<number>(0);
+  const [batchHasSSR, setBatchHasSSR] = useState<boolean>(false);
 
   // Cards gallery state
   const [cardCharFilter, setCardCharFilter] = useState<'all' | CharacterId>('all');
@@ -130,6 +132,20 @@ export default function App() {
     const t = window.setTimeout(() => setToast(null), 3200);
     return () => window.clearTimeout(t);
   }, [toast]);
+
+  // Orb animation auto-advance
+  useEffect(() => {
+    if (gachaPhase !== 'orb' || !pullResults || pullResults.length === 0) return;
+    const t = window.setTimeout(() => {
+      const first = pullResults[0];
+      if (first.card.rarity === 'SSR' && !save.reducedMotion) {
+        setGachaPhase('ssr_anim');
+      } else {
+        setGachaPhase('card_reveal');
+      }
+    }, 2400);
+    return () => window.clearTimeout(t);
+  }, [gachaPhase, pullResults, save.reducedMotion]);
 
   // VN auto-play
   useEffect(() => {
@@ -164,7 +180,7 @@ export default function App() {
     notify(`${ch.name}：「${line}」（好感 +2）`);
   };
 
-  // === Gacha (單抽 300 / 十連 2,700・十連保底 1 張以上 SSR) ===
+  // === Gacha (單抽 300 / 十連 2,700・十連保底 1 張以上 SR) ===
   const executePull = (count: 1 | 10) => {
     const cost = count === 10 ? 2700 : 300;
     if (totalGems < cost) {
@@ -179,8 +195,8 @@ export default function App() {
     const paidDeduct = cost - freeDeduct;
 
     const results: PullResult[] = [];
-    let firstSSR: MemoryCard | null = null;
-    let gotSSRInBatch = false;
+    let gotSRPlusInBatch = false;
+    let hasSSR = false;
 
     const upPool = ALL_CARDS.filter((c) => c.rarity === 'SSR' && (poolType === 'standard' || c.charId === focusCharId));
     const srPool = ALL_CARDS.filter((c) => c.rarity === 'SR');
@@ -188,19 +204,20 @@ export default function App() {
 
     for (let i = 0; i < count; i++) {
       if (poolType === 'limited') nextTokens += 1;
-      const isTenPullLastGuarantee = count === 10 && i === count - 1 && !gotSSRInBatch;
-      const guaranteed = (poolType === 'limited' && nextPity >= 69) || isTenPullLastGuarantee;
+      const isPitySSR = poolType === 'limited' && nextPity >= 69;
+      const isTenPullSRGuarantee = count === 10 && i === count - 1 && !gotSRPlusInBatch;
       const roll = Math.random();
-      const isSSR = guaranteed || roll < 0.04;
-      const isSR = !isSSR && roll < 0.24;
+      const isSSR = isPitySSR || roll < 0.04;
+      const isSR = !isSSR && (isTenPullSRGuarantee || roll < 0.24);
 
       let card: MemoryCard;
       if (isSSR) {
-        gotSSRInBatch = true;
+        hasSSR = true;
+        gotSRPlusInBatch = true;
         card = upPool[Math.floor(Math.random() * upPool.length)];
         if (poolType === 'limited') nextPity = 0;
-        if (!firstSSR) firstSSR = card;
       } else if (isSR) {
+        gotSRPlusInBatch = true;
         card = srPool[Math.floor(Math.random() * srPool.length)];
         if (poolType === 'limited') nextPity += 1;
       } else {
@@ -216,7 +233,7 @@ export default function App() {
       } else {
         nextOwned[card.id] = { count: 1, breakthrough: 0 };
       }
-      results.push({ card, isNew, guaranteed });
+      results.push({ card, isNew, guaranteed: isPitySSR || isTenPullSRGuarantee });
     }
 
     setSave((s) => ({
@@ -231,7 +248,25 @@ export default function App() {
     }));
 
     setPullResults(results);
-    if (firstSSR && !save.reducedMotion) setSsrAnimCard(firstSSR);
+    setBatchHasSSR(hasSSR);
+    setRevealIndex(0);
+    setGachaPhase('orb');
+  };
+
+  const advanceReveal = () => {
+    if (!pullResults) return;
+    const nextIdx = revealIndex + 1;
+    if (nextIdx >= pullResults.length) {
+      setGachaPhase('summary');
+      return;
+    }
+    setRevealIndex(nextIdx);
+    const nextCard = pullResults[nextIdx].card;
+    if (nextCard.rarity === 'SSR' && !save.reducedMotion) {
+      setGachaPhase('ssr_anim');
+    } else {
+      setGachaPhase('card_reveal');
+    }
   };
 
   const exchangeSSR = (card: MemoryCard) => {
@@ -560,7 +595,7 @@ export default function App() {
         <div className="page-heading">
           <span className="eyebrow">WISH TREE · HEARTBEAT SUMMON</span>
           <h1>心動召喚（許願樹）</h1>
-          <p>單抽 300 鑽石｜十連 2,700 鑽石・<b>十連必保底 1 張以上 SSR</b>｜70 抽必出 UP SSR。</p>
+          <p>單抽 300 鑽石｜十連 2,700 鑽石・<b>十連必保底 1 張以上 SR</b>｜70 抽必出 UP SSR。</p>
         </div>
 
         <div className="tab-row">
@@ -596,7 +631,7 @@ export default function App() {
 
         <div className="draw-actions">
           <button className="primary" onClick={() => executePull(1)}>單抽　300 ◇</button>
-          <button className="secondary" onClick={() => executePull(10)}>十連　2,700 ◇（必得 SSR）</button>
+          <button className="secondary" onClick={() => executePull(10)}>十連　2,700 ◇（必得 SR）</button>
           <div className="token-count">兌換道具：<b>{save.exchangeTokens} / 140</b></div>
         </div>
 
@@ -947,22 +982,104 @@ export default function App() {
       {/* Toast Notification */}
       {toast && <div className="toast-float">{toast}</div>}
 
-      {/* SSR Exclusive Animation Overlay */}
-      {ssrAnimCard && (() => {
-        const ch = getCharacter(ssrAnimCard.charId);
+      {/* Stage 1: Rotating Orb Animation (Blue if no SSR, Rainbow if SSR) */}
+      {gachaPhase === 'orb' && (
+        <div
+          className={`orb-overlay ${batchHasSSR ? 'orb-rainbow' : 'orb-blue'}`}
+          onClick={() => {
+            if (!pullResults || pullResults.length === 0) return;
+            const first = pullResults[0];
+            setGachaPhase(first.card.rarity === 'SSR' && !save.reducedMotion ? 'ssr_anim' : 'card_reveal');
+          }}
+        >
+          <div className="orb-halo orb-halo-outer" />
+          <div className="orb-halo orb-halo-inner" />
+          <div className="orb-core">✦</div>
+          <div className="orb-caption">
+            <span>{batchHasSSR ? '命運共鳴・璀璨彩光降臨' : '心動共鳴・微藍星光凝聚'}</span>
+            <small>點擊略過光球演出</small>
+          </div>
+        </div>
+      )}
+
+      {/* Stage 2: Exclusive Elemental SSR Animation (before revealing the SSR card) */}
+      {gachaPhase === 'ssr_anim' && pullResults && pullResults[revealIndex] && (() => {
+        const currentCard = pullResults[revealIndex].card;
+        const ch = getCharacter(currentCard.charId);
         return (
-          <div className={`ssr-overlay ssr-${ssrAnimCard.charId}`} onClick={() => setSsrAnimCard(null)}>
+          <div
+            className={`ssr-overlay ssr-el-${ch.element}`}
+            onClick={() => setGachaPhase('card_reveal')}
+          >
+            <div className="ssr-fx-layer" />
             <div className="ssr-rings" />
             <div className="ssr-content">
-              <span className="ssr-eyebrow">SSR EXCLUSIVE · {ch.ssrAnimTitle}</span>
-              <div className="ssr-emblem portrait-img"><img src={ch.portraitUrl} alt={ch.name} /></div>
-              <h2>《{ssrAnimCard.name}》</h2>
-              <p>{ch.name}・{ssrAnimCard.scene}</p>
-              <button className="primary" onClick={() => setSsrAnimCard(null)}>確認收下 ✦</button>
+              <span className="ssr-eyebrow">SSR EXCLUSIVE · {ch.elementLabel}元素 · {ch.ssrAnimTitle}</span>
+              <div className="ssr-element-badge">
+                {ch.element === 'frost' ? '❄' : ch.element === 'sun' ? '☀' : '⚡'}
+              </div>
+              <h2>{ch.name}</h2>
+              <p>{ch.ssrAnimDesc}</p>
+              <button className="primary" onClick={(e) => { e.stopPropagation(); setGachaPhase('card_reveal'); }}>
+                揭曉 SSR 卡面 ✦
+              </button>
             </div>
           </div>
         );
       })()}
+
+      {/* Stage 3: One-by-One Card Reveal */}
+      {gachaPhase === 'card_reveal' && pullResults && pullResults[revealIndex] && (() => {
+        const item = pullResults[revealIndex];
+        const ch = getCharacter(item.card.charId);
+        return (
+          <div className="reveal-overlay" onClick={advanceReveal}>
+            <div className="reveal-progress">{revealIndex + 1} / {pullResults.length}</div>
+            <div
+              className={`reveal-card rarity-${item.card.rarity}`}
+              style={{ '--card': item.card.color } as React.CSSProperties}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img src={ch.portraitUrl} alt={ch.name} className="reveal-img" />
+              <div className="reveal-scrim" />
+              <span className={`r-pill r-pill-${item.card.rarity}`}>{item.card.rarity}</span>
+              {item.isNew && <span className="new-pill">NEW</span>}
+              {item.guaranteed && <span className="pity-pill">保底</span>}
+              <div className="reveal-info">
+                <small>{ch.name}・{ch.elementLabel}</small>
+                <h2>《{item.card.name}》</h2>
+                <p>{item.card.scene}</p>
+              </div>
+            </div>
+            <div className="reveal-actions" onClick={(e) => e.stopPropagation()}>
+              <button className="secondary sm" onClick={() => setGachaPhase('summary')}>跳過全部</button>
+              <button className="primary sm" onClick={advanceReveal}>
+                {revealIndex + 1 < pullResults.length ? '下一張 →' : '查看總覽 ✦'}
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Mobile Bottom Navigation Bar (戀與製作人風格) */}
+      <nav className="mobile-bottom-nav" aria-label="主導覽列">
+        {[
+          { id: 'home', label: '首頁', icon: Heart },
+          { id: 'story', label: '劇情', icon: BookOpen },
+          { id: 'gacha', label: '許願', icon: Sparkles },
+          { id: 'cards', label: '羈絆', icon: Images },
+          { id: 'shop', label: '商店', icon: Store }
+        ].map((item) => (
+          <button
+            key={item.id}
+            className={`mbn-item ${page === item.id ? 'active' : ''}`}
+            onClick={() => { setPage(item.id); setActiveChapter(null); setMobileMenu(false); }}
+          >
+            <item.icon size={19} />
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </nav>
 
       {/* Card Detail & Playable Date Story Modal */}
       {selectedCard && (() => {
